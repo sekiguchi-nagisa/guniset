@@ -208,8 +208,8 @@ func (c *CaseUnfoldNode) Eval(context *EvalContext) set.UniSet {
 	retSet := c.node.Eval(context)
 	builder := set.UniSetBuilder{}
 	for r := range retSet.Iter {
-		for _, r := range context.CaseFoldingMap.LookupUnfold(r) {
-			builder.Add(r)
+		for _, u := range context.CaseFoldingMap.LookupUnfold(r) {
+			builder.Add(u)
 		}
 	}
 	return builder.Build()

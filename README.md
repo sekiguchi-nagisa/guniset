@@ -44,7 +44,9 @@ having the following data
 * ``!``: complement
 * ``( )``: grouping
 * ``@fold( )``: simple case folding
+    * ex. ``@fold(A) => a, @fold(a) => a``
 * ``@unfold( )``: reverse case folding
+    * ex. ``@unfold(A) => A, @unfold(a) => A``
 
 ### Primitives
 

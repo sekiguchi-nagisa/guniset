@@ -1,5 +1,9 @@
 package op
 
+import (
+	"slices"
+)
+
 type CaseFoldMap struct {
 	fold   map[rune]rune
 	unfold map[rune][]rune
@@ -27,7 +31,9 @@ func (m *CaseFoldMap) LookupFold(r rune) rune {
 
 func (m *CaseFoldMap) LookupUnfold(r rune) []rune {
 	if a, ok := m.unfold[r]; ok {
-		return a
+		u := slices.Clone(a)
+		u = append(u, r) // append itself. ex. unfold(a) -> {a, A}. fold({a, A}) -> {a}
+		return u
 	}
 	return []rune{r}
 }

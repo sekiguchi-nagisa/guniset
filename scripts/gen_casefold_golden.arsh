@@ -71,8 +71,9 @@ for v in $after_values {
 } with > $output_dir/unfold.test
 
 var before_set : [String:Bool]
-for b, _ in $mapping {
+for b, a in $mapping {
   $before_set[$b] = $true
+  $before_set[$a] = $true
 }
 var before_values : [Range]
 for k,_ in $before_set {
