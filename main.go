@@ -101,7 +101,7 @@ func (c *CLIGen) Run() error {
 	}
 	printOp, ok := StrToSetPrintOps[c.Filter]
 	if !ok {
-		return fmt.Errorf("unknown filter %q\n", c.Filter)
+		return fmt.Errorf("unknown filter %q", c.Filter)
 	}
 	return g.RunAndPrint(printOp)
 }
@@ -141,11 +141,11 @@ func (c *CLISample) Run() error {
 	}
 	printOp, ok := StrToSetPrintOps[c.Filter]
 	if !ok {
-		return fmt.Errorf("unknown filter %q\n", c.Filter)
+		return fmt.Errorf("unknown filter %q", c.Filter)
 	}
 	format, ok := strToPrintFormat[c.Format]
 	if !ok {
-		return fmt.Errorf("unknown format %q\n", c.Format)
+		return fmt.Errorf("unknown format %q", c.Format)
 	}
 	var seed uint64 = 0
 	if c.Seed != nil {
@@ -167,7 +167,7 @@ func (c *CLIStrings) Run() error {
 	}
 	format, ok := strToPrintFormat[c.Format]
 	if !ok {
-		return fmt.Errorf("unknown format %q\n", c.Format)
+		return fmt.Errorf("unknown format %q", c.Format)
 	}
 	return g.RunStrings(format)
 }
