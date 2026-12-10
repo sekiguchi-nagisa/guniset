@@ -24,13 +24,15 @@ having the following data
 * ``ScriptExtensions.txt``
 * ``PropList.txt``
 * ``DerivedCoreProperties.txt``
-* ``emoji-data.txt``
 * ``DerivedBinaryProperties.txt``
 * ``DerivedNormalizationProps.txt``
 * ``GraphemeBreakProperty.txt``
 * ``WordBreakProperty.txt``
 * ``SentenceBreakProperty.txt``
 * ``CaseFolding.txt``
+* ``emoji-data.txt``
+* ``emoji-sequences.txt``
+* ``emoji-zwj-sequences.txt``
 
 ## Set Operation
 
