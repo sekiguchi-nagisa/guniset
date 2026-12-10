@@ -21,9 +21,9 @@ const _EastAsianWidth_name = "WFANNaH"
 var _EastAsianWidth_index = [...]uint8{0, 1, 2, 3, 4, 6, 7}
 
 func (i EastAsianWidth) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_EastAsianWidth_index)-1 {
+	if i < 0 || i > 5 {
 		return "EastAsianWidth(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _EastAsianWidth_name[_EastAsianWidth_index[idx]:_EastAsianWidth_index[idx+1]]
 }

@@ -53,9 +53,9 @@ const _GeneralCategory_name = "LuLlLtLmLoMnMcMeNdNlNoSmScSkSoPcPdPsPePiPfPoZsZlZ
 var _GeneralCategory_index = [...]uint8{0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 38, 40, 42, 44, 46, 48, 50, 52, 54, 56, 58, 60, 62, 63, 64, 65, 66, 67, 68, 69}
 
 func (i GeneralCategory) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_GeneralCategory_index)-1 {
+	if i < 0 || i > 37 {
 		return "GeneralCategory(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _GeneralCategory_name[_GeneralCategory_index[idx]:_GeneralCategory_index[idx+1]]
 }

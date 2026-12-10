@@ -29,9 +29,9 @@ const _TokenKind_name = "EOSidentifiercodePoint:,()!+-*@..space"
 var _TokenKind_index = [...]uint8{0, 3, 13, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 33, 38}
 
 func (i TokenKind) String() string {
-	idx := int(i) - 0
-	if i < 0 || idx >= len(_TokenKind_index)-1 {
+	if i < 0 || i > 13 {
 		return "TokenKind(" + strconv.FormatInt(int64(i), 10) + ")"
 	}
+	idx := int64(i) - 0
 	return _TokenKind_name[_TokenKind_index[idx]:_TokenKind_index[idx+1]]
 }
