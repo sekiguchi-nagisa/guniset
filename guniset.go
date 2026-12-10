@@ -173,7 +173,7 @@ func (g *GUniSet) RunStrings(format PrintFormat) error {
 		return nil
 	}
 	list := op.Properties(ctx.StringPropertyMap)
-	return fmt.Errorf("unsupported string property: %s\nmust be: %s",
+	return fmt.Errorf("unsupported string property: %s, must be: %s",
 		g.SetOperation, strings.Join(list, ", "))
 }
 
