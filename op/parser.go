@@ -137,18 +137,19 @@ func (p *Parser) Run(src []byte) (node Node, err error) {
 	p.pos = 0
 	p.err = nil
 	defer func() {
-		recover()
-		err = p.err
+		if r := recover(); r != nil {
+			if p.err == nil {
+				panic(r) // not a syntax error: let it propagate
+			}
+			err = p.err
+		}
 	}()
 	p.skipSpace()
 	node = p.parseUnionOrDiff()
 	if p.hasNext() {
 		p.error(fmt.Sprintf("unexpected token: %s", p.fetch().kind.String()))
 	}
-	if p.err != nil {
-		return nil, err
-	}
-	return node, nil
+	return
 }
 
 func (p *Parser) parsePropertySeq(consumer func(string)) {
