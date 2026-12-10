@@ -11,7 +11,7 @@ import (
 
 type CLIGen struct {
 	Set    string `arg:"" required:"" help:"Specify set operation"`
-	Filter string `optional:"" help:"Filter output (all: include all, bmp: only bmp, non-bmp: exclude bmp)" enum:"all,,bmp,non-bmp" default:"all"`
+	Filter string `optional:"" help:"Filter output (all: include all, bmp: only bmp, non-bmp: exclude bmp)" enum:"all,bmp,non-bmp" default:"all"`
 }
 
 type CLIQuery struct {
