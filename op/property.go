@@ -13,7 +13,7 @@ type GeneralCategory int
 const GeneralCategoryPrefix = "gc"
 
 var generalCategoryPrefixes = []string{
-	"cat", "gc",
+	"cat", GeneralCategoryPrefix,
 }
 
 func IsGeneralCategoryPrefix(s string) bool {

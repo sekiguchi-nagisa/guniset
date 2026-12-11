@@ -37,8 +37,6 @@ func (a *AliasMap) LookupAbbr(long string) string {
 	return a.longToAbbr[long]
 }
 
-type AliasMaps = map[string]*AliasMap
-
 type AliasMapRecord struct {
 	gc *AliasMap
 	ea *AliasMap
@@ -87,9 +85,6 @@ func ParseAliasEntry(line string) (struct {
 		return ret, false
 	}
 	ret.property = strings.TrimSpace(ss[0])
-	if _, ok := aliasTargetPrefixes[ret.property]; !ok {
-		return ret, false
-	}
 	ret.abbr = strings.TrimSpace(ss[1])
 	ret.longs = make([]string, 0, len(ss)-2)
 	for _, s := range ss[2:] {
@@ -114,7 +109,10 @@ func (a *AliasMapRecord) Define(prefix string, abbr string, longs []string) erro
 
 func (a *AliasMapRecord) Resolve(line string) error {
 	if ret, ok := ParseAliasEntry(line); ok {
+		if _, ok := aliasTargetPrefixes[ret.property]; !ok {
+			return nil // not found
+		}
 		return a.Define(ret.property, ret.abbr, ret.longs)
 	}
-	return fmt.Errorf("failed to parse alias entry: %s", line)
+	return fmt.Errorf("invalid alias entry: %s", line)
 }
