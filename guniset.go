@@ -428,6 +428,9 @@ func (g *GUniSet) EnumerateProperty() error {
 	case op.IsDerivedBinaryPropertyPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.DerivedBinaryPropDef.EachProperty {
 			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.DerivedBinaryPropDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsDerivedNormalizationPropPrefix(g.SetOperation):
@@ -501,6 +504,8 @@ func fetchContent(url string, output string) error {
 
 var revPattern = regexp.MustCompile(`^[1-9][0-9]+\.[0-9]+\.[0-9]+$`)
 
+const LATEST_REV = "latest"
+
 type Revision struct {
 	major, minor, patch int
 }
@@ -548,10 +553,10 @@ func compareRevision(rev1s string, rev2s string) int {
 }
 
 func fetchUnicodeData(rev string, output string) error {
-	if !revPattern.MatchString(rev) && rev != "latest" {
+	if !revPattern.MatchString(rev) && rev != LATEST_REV {
 		return fmt.Errorf("invalid revision %q", rev)
 	}
-	if compareRevision(rev, "13.0.0") < 0 {
+	if rev != LATEST_REV && compareRevision(rev, "13.0.0") < 0 {
 		return fmt.Errorf("unsupported revision %q, please use a revision >= 13.0.0", rev)
 	}
 	if err := os.MkdirAll(output, 0o755); err != nil {
@@ -565,7 +570,7 @@ func fetchUnicodeData(rev string, output string) error {
 		"auxiliary/GraphemeBreakProperty.txt", "auxiliary/WordBreakProperty.txt", "auxiliary/SentenceBreakProperty.txt",
 		"CaseFolding.txt",
 	}
-	if rev == "latest" {
+	if rev == LATEST_REV {
 		rev = "UCD/latest"
 	}
 	for _, target := range targets {

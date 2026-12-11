@@ -20,19 +20,18 @@ func TestMain(m *testing.M) {
 	if err != nil {
 		log.Fatal(err)
 	}
-	defer func(path string) {
-		_ = os.RemoveAll(path)
-	}(outputDir)
 	gUniSetDir = outputDir
 
 	err = fetchUnicodeData("16.0.0", outputDir)
 	if err != nil {
+		_ = os.RemoveAll(outputDir)
 		log.Fatal(err)
 	}
 	exitCode := m.Run()
 	if exitCode != 0 {
 		_, _ = fmt.Fprintf(os.Stderr, "@@ failed workdir: %s\n", outputDir)
 	}
+	_ = os.RemoveAll(outputDir)
 	os.Exit(exitCode)
 }
 

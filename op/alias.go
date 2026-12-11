@@ -83,6 +83,9 @@ func ParseAliasEntry(line string) (struct {
 	}{}
 	line = strings.Split(line, "#")[0] // trim comment
 	ss := strings.Split(line, ";")
+	if len(ss) < 2 {
+		return ret, false
+	}
 	ret.property = strings.TrimSpace(ss[0])
 	if _, ok := aliasTargetPrefixes[ret.property]; !ok {
 		return ret, false
@@ -113,5 +116,5 @@ func (a *AliasMapRecord) Resolve(line string) error {
 	if ret, ok := ParseAliasEntry(line); ok {
 		return a.Define(ret.property, ret.abbr, ret.longs)
 	}
-	return nil
+	return fmt.Errorf("failed to parse alias entry: %s", line)
 }

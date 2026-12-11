@@ -45,7 +45,7 @@ having the following data
 * ``@fold( )``: simple case folding
     * ex. ``@fold(A) => a, @fold(a) => a``
 * ``@unfold( )``: reverse case folding
-    * ex. ``@unfold(A) => A, @unfold(a) => A``
+    * ex. ``@unfold(A) => A, @unfold(a) => {A, a}``
 
 ### Primitives
 
