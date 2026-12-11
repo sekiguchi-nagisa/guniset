@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -13,6 +14,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 	"unicode/utf16"
 	"unicode/utf8"
 
@@ -469,8 +471,22 @@ func (g *GUniSet) EnumerateProperty() error {
 	return errors.New(op.UnknowPropertyPrefixError(g.SetOperation))
 }
 
+// httpClient is used for every download. The zero-valued http.Client has no
+// timeout, so a stalled connection would hang `guniset download` forever.
+var httpClient = &http.Client{Timeout: 5 * time.Minute}
+
+// maxContentSize bounds a single downloaded file so a wrong or malicious URL
+// cannot fill the disk. The largest UCD file is well under 4 MiB.
+const maxContentSize = 32 << 20 // 32 MiB
+
 func fetchContent(url string, output string) error {
-	resp, err := http.Get(url)
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
+	if err != nil {
+		return fmt.Errorf("cannot fetch %s: %v", url, err)
+	}
+	resp, err := httpClient.Do(req)
 	if err != nil {
 		return fmt.Errorf("cannot fetch %s: %v", url, err)
 	}
@@ -488,9 +504,16 @@ func fetchContent(url string, output string) error {
 	}
 	tmpName := tmp.Name()
 	defer func() { _ = os.Remove(tmpName) }() // no-op after a successful rename
-	if _, err = io.Copy(tmp, resp.Body); err != nil {
+	// Read one byte past the limit so an oversized response is detected instead
+	// of being silently truncated.
+	written, err := io.Copy(tmp, io.LimitReader(resp.Body, maxContentSize+1))
+	if err != nil {
 		_ = tmp.Close()
 		return fmt.Errorf("cannot read body %s: %v", url, err)
+	}
+	if written > maxContentSize {
+		_ = tmp.Close()
+		return fmt.Errorf("cannot fetch %s: response exceeds %d bytes", url, maxContentSize)
 	}
 	if err = tmp.Chmod(0o644); err != nil {
 		_ = tmp.Close()
