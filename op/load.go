@@ -613,9 +613,13 @@ func LoadCaseFoldingMap(filename string, dbInfoList *DataHeaders) (*CaseFoldMap,
 		foldPairs = append(foldPairs, [2]rune{beforeRune, afterRune})
 		return nil
 	})
+	if err != nil {
+		return nil, err
+	}
+
 	dbInfoList.List = append(dbInfoList.List, loader.header)
 	caseFoldingMap := NewCaseFoldMap(foldPairs)
-	return caseFoldingMap, err
+	return caseFoldingMap, nil
 }
 
 func LoadStringPropertyMap(filename string, dbInfoList *DataHeaders, propertyMap StringPropertyMap) error {
@@ -661,11 +665,15 @@ func LoadStringPropertyMap(filename string, dbInfoList *DataHeaders, propertyMap
 		}
 		return nil
 	})
+	if err != nil {
+		return err
+	}
+
 	dbInfoList.List = append(dbInfoList.List, loader.header)
 	for _, v := range propertyMap {
 		slices.SortFunc(v, func(a, b String) int {
 			return strings.Compare(a.String(), b.String())
 		})
 	}
-	return err
+	return nil
 }

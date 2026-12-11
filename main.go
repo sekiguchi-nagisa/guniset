@@ -32,7 +32,7 @@ type CLISample struct {
 }
 
 type CLIStrings struct {
-	Property string `arg:"" help:"Specify string property"`
+	Property string `arg:"" required:"" help:"Specify string property"`
 	Format   string `optional:"" help:"Specify output format (codepoint, string, utf8escape. default: codepoint). if string is specified, output as WTF-8 string" enum:"codepoint,string,utf8escape" default:"codepoint"`
 }
 
@@ -99,7 +99,7 @@ func (c *CLIGen) Run() error {
 	if err != nil {
 		return err
 	}
-	printOp, ok := StrToSetPrintOps[c.Filter]
+	printOp, ok := strToSetPrintOps[c.Filter]
 	if !ok {
 		return fmt.Errorf("unknown filter %q", c.Filter)
 	}
@@ -139,7 +139,7 @@ func (c *CLISample) Run() error {
 	if err != nil {
 		return err
 	}
-	printOp, ok := StrToSetPrintOps[c.Filter]
+	printOp, ok := strToSetPrintOps[c.Filter]
 	if !ok {
 		return fmt.Errorf("unknown filter %q", c.Filter)
 	}

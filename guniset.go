@@ -28,7 +28,7 @@ const (
 	SetPrintNonBMP
 )
 
-var StrToSetPrintOps = map[string]SetFilterOp{
+var strToSetPrintOps = map[string]SetFilterOp{
 	"all":     SetPrintAll,
 	"bmp":     SetPrintBMP,
 	"non-bmp": SetPrintNonBMP,
@@ -130,25 +130,34 @@ func (g *GUniSet) RunAndSampling(seed uint64, filterOp SetFilterOp, format Print
 	for r := range sampled.Iter {
 		switch format {
 		case CodePointFormat:
-			_, _ = fmt.Fprintf(g.Writer, "U+%04X\n", r)
+			_, err = fmt.Fprintf(g.Writer, "U+%04X\n", r)
+			if err != nil {
+				return err
+			}
 		case StringFormat:
-			_, _ = fmt.Fprintf(g.Writer, "%s\n", toWTF8(r))
+			_, err = fmt.Fprintf(g.Writer, "%s\n", toWTF8(r))
+			if err != nil {
+				return err
+			}
 		case Utf8EscapeFormat:
-			_, _ = fmt.Fprintf(g.Writer, "%s\n", formatAsEscapedUTF8(r))
+			_, err = fmt.Fprintf(g.Writer, "%s\n", formatAsEscapedUTF8(r))
+			if err != nil {
+				return err
+			}
 		}
 	}
 	return nil
 }
 
 func (g *GUniSet) RunStrings(format PrintFormat) error {
-	ctx, err := op.NewEvalContext(g.UnicodeData)
+	ctx, err := g.prepare()
 	if err != nil {
 		return err
 	}
 	if g.SetOperation == "" {
 		list := op.Properties(ctx.StringPropertyMap)
-		_, _ = fmt.Fprintf(g.Writer, "must be: %s\n", strings.Join(list, ", "))
-		return nil
+		_, err = fmt.Fprintf(g.Writer, "must be: %s\n", strings.Join(list, ", "))
+		return err
 	}
 	if values := op.LookupStringPropertyValues(ctx.StringPropertyMap, g.SetOperation); len(values) > 0 {
 		for _, v := range values {
@@ -156,23 +165,38 @@ func (g *GUniSet) RunStrings(format PrintFormat) error {
 			case CodePointFormat:
 				for i, r := range v.Runes() {
 					if i > 0 {
-						_, _ = fmt.Fprintf(g.Writer, " ")
+						_, err = fmt.Fprintf(g.Writer, " ")
+						if err != nil {
+							return err
+						}
 					}
-					_, _ = fmt.Fprintf(g.Writer, "U+%04X", r)
+					_, err = fmt.Fprintf(g.Writer, "U+%04X", r)
+					if err != nil {
+						return err
+					}
 				}
-				_, _ = fmt.Fprintf(g.Writer, "\n")
+				_, err = fmt.Fprintf(g.Writer, "\n")
+				if err != nil {
+					return err
+				}
 			case StringFormat:
 				var buf []byte
 				for _, r := range v.Runes() {
 					buf = append(buf, toWTF8(r)...)
 				}
-				_, _ = fmt.Fprintf(g.Writer, "%s\n", string(buf))
+				_, err = fmt.Fprintf(g.Writer, "%s\n", string(buf))
+				if err != nil {
+					return err
+				}
 			case Utf8EscapeFormat:
 				sb := strings.Builder{}
 				for _, r := range v.Runes() {
 					sb.WriteString(formatAsEscapedUTF8(r))
 				}
-				_, _ = fmt.Fprintf(g.Writer, "%s\n", sb.String())
+				_, err = fmt.Fprintf(g.Writer, "%s\n", sb.String())
+				if err != nil {
+					return err
+				}
 			}
 		}
 		return nil
@@ -355,57 +379,87 @@ func (g *GUniSet) EnumerateProperty() error {
 	switch {
 	case op.IsGeneralCategoryPrefix(g.SetOperation):
 		for cat := range op.EachGeneralCategoryAll {
-			_, _ = fmt.Fprintln(g.Writer, cat.Format(ctx.AliasMapRecord.Category()))
+			_, err = fmt.Fprintln(g.Writer, cat.Format(ctx.AliasMapRecord.Category()))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsEastAsianWidthPrefix(g.SetOperation):
 		for eaw := range op.EachEastAsianWidth {
-			_, _ = fmt.Fprintln(g.Writer, eaw.Format(ctx.AliasMapRecord.Eaw()))
+			_, err = fmt.Fprintln(g.Writer, eaw.Format(ctx.AliasMapRecord.Eaw()))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsScriptPrefix(g.SetOperation) || op.IsScriptExtensionPrefix(g.SetOperation):
 		for sc := range ctx.DefRecord.ScriptDef.EachScript {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.ScriptDef.Format(sc, ctx.AliasMapRecord.Script()))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.ScriptDef.Format(sc, ctx.AliasMapRecord.Script()))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsPropListPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.PropListDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.PropListDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.PropListDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsDerivedCorePropertyPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.DerivedCorePropDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.DerivedCorePropDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.DerivedCorePropDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsEmojiPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.EmojiDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.EmojiDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.EmojiDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsDerivedBinaryPropertyPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.DerivedBinaryPropDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.DerivedBinaryPropDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.DerivedBinaryPropDef.Format(prop))
 		}
 		return nil
 	case op.IsDerivedNormalizationPropPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.DerivedNormalizationPropDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.DerivedNormalizationPropDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.DerivedNormalizationPropDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsGraphemeBreakPropertyPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.GraphemeBreakPropDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.GraphemeBreakPropDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.GraphemeBreakPropDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsWordBreakPropertyPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.WordBreakPropDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.WordBreakPropDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.WordBreakPropDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	case op.IsSentenceBreakPropertyPrefix(g.SetOperation):
 		for prop := range ctx.DefRecord.SentenceBreakPropDef.EachProperty {
-			_, _ = fmt.Fprintln(g.Writer, ctx.DefRecord.SentenceBreakPropDef.Format(prop))
+			_, err = fmt.Fprintln(g.Writer, ctx.DefRecord.SentenceBreakPropDef.Format(prop))
+			if err != nil {
+				return err
+			}
 		}
 		return nil
 	}
