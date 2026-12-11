@@ -216,9 +216,9 @@ func (e *EvalContext) FillEawN() *set.UniSet {
 			builder.AddSet(e.EawMap[eaw])
 		}
 	}
-	tmpSet.RemoveSet(new(builder.Build()))
-	e.EawMap[EAW_N] = &tmpSet
-	return e.EawMap[EAW_N]
+	tmpSet.RemoveSet(builder.Build())
+	e.EawMap[EAW_N] = tmpSet
+	return tmpSet
 }
 
 func (e *EvalContext) FillScriptUnknown() *set.UniSet {
@@ -233,9 +233,9 @@ func (e *EvalContext) FillScriptUnknown() *set.UniSet {
 			builder.AddSet(e.ScriptMap[sc])
 		}
 	}
-	tmpSet.RemoveSet(new(builder.Build()))
-	e.ScriptMap[e.DefRecord.ScriptDef.Unknown()] = &tmpSet
-	return e.ScriptMap[e.DefRecord.ScriptDef.Unknown()]
+	tmpSet.RemoveSet(builder.Build())
+	e.ScriptMap[e.DefRecord.ScriptDef.Unknown()] = tmpSet
+	return tmpSet
 }
 
 type DataLoader struct {
@@ -384,7 +384,7 @@ func LoadGeneralCategoryMap(filename string, dbInfoList *DataHeaders) (setMap Un
 	// build
 	setMap = map[GeneralCategory]*set.UniSet{}
 	for cate, builder := range builderMap {
-		setMap[cate] = new(builder.Build())
+		setMap[cate] = builder.Build()
 	}
 	dbInfoList.List = append(dbInfoList.List, loader.header)
 	return
@@ -421,7 +421,7 @@ func LoadEastAsianWidthMap(filename string, dbInfoList *DataHeaders) (setMap Uni
 	// build
 	setMap = map[EastAsianWidth]*set.UniSet{}
 	for cate, builder := range builderMap {
-		setMap[cate] = new(builder.Build())
+		setMap[cate] = builder.Build()
 	}
 	dbInfoList.List = append(dbInfoList.List, loader.header)
 	return
@@ -476,7 +476,7 @@ func LoadScriptMap(filename string, aliasMap *AliasMap, dbInfoList *DataHeaders)
 	// build
 	setMap = map[Script]*set.UniSet{}
 	for cate, builder := range builderMap {
-		setMap[cate] = new(builder.Build())
+		setMap[cate] = builder.Build()
 	}
 	dbInfoList.List = append(dbInfoList.List, loader.header)
 	return scriptDef, setMap, nil
@@ -532,10 +532,10 @@ func LoadScriptXMap(filename string, def *ScriptDef, scriptSetMap UniSetMap[Scri
 		} else {
 			builder.AddSet(uniSet)
 			if r, ok := builderMap[script]; ok {
-				builder.AddSet(new(r.Build()))
+				builder.AddSet(r.Build())
 			}
 		}
-		setMap[script] = new(builder.Build())
+		setMap[script] = builder.Build()
 	}
 	dbInfoList.List = append(dbInfoList.List, loader.header)
 	return setMap, nil
@@ -574,7 +574,7 @@ func LoadPropertyMapWithJoin[T ~int](filename string, dbInfoList *DataHeaders, j
 	// build
 	setMap = map[T]*set.UniSet{}
 	for cate, builder := range builderMap {
-		setMap[cate] = new(builder.Build())
+		setMap[cate] = builder.Build()
 	}
 	dbInfoList.List = append(dbInfoList.List, loader.header)
 	return propDef, setMap, nil

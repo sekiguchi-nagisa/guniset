@@ -40,13 +40,26 @@ func ParseRune(s string) (rune, error) {
 	return r, nil
 }
 
+// noCopy is embedded in UniSet to make go vet's copylocks checker reject
+// every attempt to copy it by value. See https://golang.org/issues/8005.
+type noCopy struct{}
+
+func (*noCopy) Lock()   {}
+func (*noCopy) Unlock() {}
+
 // UniSet set structure for Unicode code point
+//
+// UniSet must not be copied: it owns a []rune that its methods mutate in place,
+// so a value copy would alias the same storage and let one set silently corrupt
+// the other. The embedded noCopy makes go vet report any copy, and UniSet is
+// handed around by pointer everywhere.
 type UniSet struct {
+	_     noCopy
 	runes []rune
 }
 
-func NewUniSet(runes ...rune) UniSet {
-	set := UniSet{}
+func NewUniSet(runes ...rune) *UniSet {
+	set := &UniSet{}
 	for _, r := range runes {
 		set.Add(r)
 	}
@@ -57,6 +70,9 @@ type UniSetBuilder struct {
 	runes []rune
 }
 
+// TakeFromSet moves the storage of set into a builder, leaving set empty.
+// This is safe only because UniSet cannot be copied: the storage is handed to
+// the builder, which may grow or reorder it in place.
 func TakeFromSet(set *UniSet) UniSetBuilder {
 	builder := UniSetBuilder{}
 	builder.runes = set.runes
@@ -92,11 +108,11 @@ func (u *UniSetBuilder) BuildRaw() []rune {
 	return tmp
 }
 
-func (u *UniSetBuilder) Build() UniSet {
-	return UniSet{runes: u.BuildRaw()}
+func (u *UniSetBuilder) Build() *UniSet {
+	return &UniSet{runes: u.BuildRaw()}
 }
 
-func NewUniSetAll() UniSet {
+func NewUniSetAll() *UniSet {
 	builder := UniSetBuilder{}
 	builder.AddRange(RuneRange{0, utf8.MaxRune})
 	return builder.Build()
@@ -164,7 +180,7 @@ func (u *UniSet) RemoveSet(other *UniSet) {
 	})
 }
 
-func (u *UniSet) AndSet(other *UniSet) UniSet {
+func (u *UniSet) AndSet(other *UniSet) *UniSet {
 	builder := UniSetBuilder{}
 	for _, r := range other.runes {
 		if u.Find(r) {
@@ -185,10 +201,8 @@ func (u *UniSet) Find(r rune) bool {
 	return s
 }
 
-func (u *UniSet) Copy() UniSet {
-	copied := UniSet{}
-	copied.runes = slices.Clone(u.runes)
-	return copied
+func (u *UniSet) Copy() *UniSet {
+	return &UniSet{runes: slices.Clone(u.runes)}
 }
 
 func (u *UniSet) Len() int {
@@ -239,9 +253,9 @@ func (u *UniSet) String() string {
 	return sb.String()
 }
 
-func (u *UniSet) Sample(rnd *rand.Rand, limit int) UniSet {
+func (u *UniSet) Sample(rnd *rand.Rand, limit int) *UniSet {
 	if limit <= 0 {
-		return UniSet{}
+		return &UniSet{}
 	}
 	if limit >= len(u.runes) {
 		return u.Copy()

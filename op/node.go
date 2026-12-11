@@ -7,14 +7,14 @@ import (
 )
 
 type Node interface {
-	Eval(*EvalContext) set.UniSet
+	Eval(*EvalContext) *set.UniSet
 }
 
 type RangeNode struct { // FF..U+1234
 	runeRange set.RuneRange
 }
 
-func (i *RangeNode) Eval(*EvalContext) set.UniSet {
+func (i *RangeNode) Eval(*EvalContext) *set.UniSet {
 	builder := set.UniSetBuilder{}
 	builder.AddRange(i.runeRange)
 	return builder.Build()
@@ -32,7 +32,7 @@ func NewGeneralCategoryNode(properties []GeneralCategory) *GeneralCategoryNode {
 	return &node
 }
 
-func (g *GeneralCategoryNode) Eval(context *EvalContext) set.UniSet {
+func (g *GeneralCategoryNode) Eval(context *EvalContext) *set.UniSet {
 	builder := set.UniSetBuilder{}
 	for _, property := range g.properties {
 		if s, ok := context.CateMap[property]; ok {
@@ -60,7 +60,7 @@ func NewEastAsianWidthNode(properties []EastAsianWidth) *EastAsianWidthNode {
 	return &node
 }
 
-func (e *EastAsianWidthNode) Eval(context *EvalContext) set.UniSet {
+func (e *EastAsianWidthNode) Eval(context *EvalContext) *set.UniSet {
 	builder := set.UniSetBuilder{}
 	for _, property := range e.properties {
 		if s, ok := context.EawMap[property]; ok {
@@ -91,7 +91,7 @@ func NewScriptXNode(properties []Script) *ScriptNode {
 	return node
 }
 
-func (e *ScriptNode) Eval(context *EvalContext) set.UniSet {
+func (e *ScriptNode) Eval(context *EvalContext) *set.UniSet {
 	builder := set.UniSetBuilder{}
 	for _, property := range e.properties {
 		if e.extension {
@@ -124,7 +124,7 @@ func NewPropertyNode[T ~int](properties []T, callback func(*EvalContext, T) (*se
 	return &node
 }
 
-func (p *PropertyNode[T]) Eval(context *EvalContext) set.UniSet {
+func (p *PropertyNode[T]) Eval(context *EvalContext) *set.UniSet {
 	builder := set.UniSetBuilder{}
 	for _, property := range p.properties {
 		if s, ok := p.callback(context, property); ok {
@@ -138,7 +138,7 @@ type CompNode struct { // ! SET
 	node Node
 }
 
-func (c *CompNode) Eval(context *EvalContext) set.UniSet {
+func (c *CompNode) Eval(context *EvalContext) *set.UniSet {
 	negate := true
 	node := c.node
 	for target, ok := node.(*CompNode); ok; target, ok = target.node.(*CompNode) {
@@ -148,7 +148,7 @@ func (c *CompNode) Eval(context *EvalContext) set.UniSet {
 	uniSet := node.Eval(context)
 	if negate {
 		tmp := set.NewUniSetAll()
-		tmp.RemoveSet(&uniSet)
+		tmp.RemoveSet(uniSet)
 		uniSet = tmp
 	}
 	return uniSet
@@ -159,9 +159,9 @@ type UnionNode struct { // SET + SET
 	right Node
 }
 
-func (u *UnionNode) Eval(context *EvalContext) set.UniSet {
+func (u *UnionNode) Eval(context *EvalContext) *set.UniSet {
 	leftSet := u.left.Eval(context)
-	leftSet.AddSet(new(u.right.Eval(context)))
+	leftSet.AddSet(u.right.Eval(context))
 	return leftSet
 }
 
@@ -170,9 +170,9 @@ type DiffNode struct { // SET - SET
 	right Node
 }
 
-func (d *DiffNode) Eval(context *EvalContext) set.UniSet {
+func (d *DiffNode) Eval(context *EvalContext) *set.UniSet {
 	leftSet := d.left.Eval(context)
-	leftSet.RemoveSet(new(d.right.Eval(context)))
+	leftSet.RemoveSet(d.right.Eval(context))
 	return leftSet
 }
 
@@ -181,9 +181,9 @@ type IntersectNode struct { // SET * SET
 	right Node
 }
 
-func (i *IntersectNode) Eval(context *EvalContext) set.UniSet {
+func (i *IntersectNode) Eval(context *EvalContext) *set.UniSet {
 	leftSet := i.left.Eval(context)
-	newSet := leftSet.AndSet(new(i.right.Eval(context)))
+	newSet := leftSet.AndSet(i.right.Eval(context))
 	return newSet
 }
 
@@ -191,7 +191,7 @@ type CaseFoldNode struct { // @fold(SET)
 	node Node
 }
 
-func (c *CaseFoldNode) Eval(context *EvalContext) set.UniSet {
+func (c *CaseFoldNode) Eval(context *EvalContext) *set.UniSet {
 	retSet := c.node.Eval(context)
 	builder := set.UniSetBuilder{}
 	for r := range retSet.Iter {
@@ -204,7 +204,7 @@ type CaseUnfoldNode struct {
 	node Node
 }
 
-func (c *CaseUnfoldNode) Eval(context *EvalContext) set.UniSet {
+func (c *CaseUnfoldNode) Eval(context *EvalContext) *set.UniSet {
 	retSet := c.node.Eval(context)
 	builder := set.UniSetBuilder{}
 	for r := range retSet.Iter {

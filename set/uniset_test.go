@@ -75,7 +75,7 @@ func TestBase(t *testing.T) {
 	assert.Equal(t, 'a', runes[0].First)
 	assert.Equal(t, 'f', runes[0].Last)
 
-	set = UniSet{}
+	set = &UniSet{}
 	set.AddRange(RuneRange{'a', 'e'})
 	assert.Equal(t, fmt.Sprintf("{0x%04x..0x%04x}", 'a', 'e'), set.String())
 	assert.True(t, set.Find('a'))
@@ -87,7 +87,7 @@ func TestBase(t *testing.T) {
 	set.RemoveRange(RuneRange{'c', 'e'})
 	assert.Equal(t, fmt.Sprintf("{0x%04x..0x%04x}", 'a', 'b'), set.String())
 
-	set = UniSet{}
+	set = &UniSet{}
 	set.AddRange(RuneRange{'c', 'a'})
 	assert.Equal(t, fmt.Sprintf("{0x%04x..0x%04x}", 'a', 'c'), set.String())
 	assert.True(t, set.Remove('a'))
@@ -95,7 +95,7 @@ func TestBase(t *testing.T) {
 
 	set = NewUniSet('a', 'b', 'c', 'e', 'f')
 	other := NewUniSet('a', 'c', 'e', 'g')
-	set.RemoveSet(&other)
+	set.RemoveSet(other)
 	assert.Equal(t, fmt.Sprintf("{0x%04x..0x%04x,0x%04x..0x%04x}", 'b', 'b', 'f', 'f'), set.String())
 	assert.Equal(t, fmt.Sprintf("{0x%04x..0x%04x,0x%04x..0x%04x,0x%04x..0x%04x,0x%04x..0x%04x}",
 		'a', 'a', 'c', 'c', 'e', 'e', 'g', 'g'), other.String())
@@ -106,19 +106,19 @@ func TestBase(t *testing.T) {
 	// intersection
 	set = NewUniSet('a', 'b', 'c', 'e', 'f')
 	other = NewUniSet('a', 'c', 'e', 'g')
-	set = set.AndSet(&other)
+	set = set.AndSet(other)
 	assert.Equal(t, fmt.Sprintf("{0x%04x..0x%04x,0x%04x..0x%04x,0x%04x..0x%04x}",
 		'a', 'a', 'c', 'c', 'e', 'e'), set.String())
 
 	set = NewUniSet('a', 'b', 'c', 'd', 'f')
 	other = NewUniSet('g', 'h', 'i', 'j', 'k')
-	set = set.AndSet(&other)
+	set = set.AndSet(other)
 	assert.Equal(t, "{}", set.String())
 }
 
 func TestAdd(t *testing.T) {
 	for i, testCase := range setAddTestCases {
-		set := UniSet{}
+		set := &UniSet{}
 		for _, v := range testCase.r {
 			set.Add(v)
 		}
@@ -150,4 +150,23 @@ func TestSample(t *testing.T) {
 
 	sampled = set.Sample(rnd, -122)
 	assert.Equal(t, 0, sampled.Len(), "negative sample size")
+}
+
+// TestCopyIsIndependent checks that the supported copy operation, Copy(), does
+// not share storage with the original. UniSet itself is not copyable by value:
+// it embeds noCopy, so go vet rejects `v := *u` at build time (see copylocks).
+func TestCopyIsIndependent(t *testing.T) {
+	u := NewUniSet('a', 'b', 'c')
+	u.Remove('b') // len < cap, the case that used to alias
+
+	v := u.Copy()
+	assert.True(t, v.Add('b'))
+
+	assert.Equal(t, "{0x0061..0x0061,0x0063..0x0063}", u.String())
+	assert.Equal(t, "{0x0061..0x0063}", v.String())
+
+	// AndSet returns a new set too, so the receiver stays untouched.
+	w := u.AndSet(NewUniSet('a'))
+	assert.Equal(t, "{0x0061..0x0061}", w.String())
+	assert.Equal(t, "{0x0061..0x0061,0x0063..0x0063}", u.String())
 }

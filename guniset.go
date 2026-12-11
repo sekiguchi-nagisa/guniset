@@ -83,7 +83,7 @@ func (g *GUniSet) Run(filterOp SetFilterOp) (*set.UniSet, error) {
 			return set.IsSupplementaryRune(r)
 		})
 	}
-	return &uniSet, nil
+	return uniSet, nil
 }
 
 func (g *GUniSet) RunAndPrint(filterOp SetFilterOp) error {

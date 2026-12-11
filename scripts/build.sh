@@ -6,4 +6,6 @@ cd "$SCRIPT_DIR/../"  # move to project top
 
 (cd ./op && go generate)
 
-GOTOOLCHAIN=auto go build
+export GOTOOLCHAIN=auto
+
+go vet && go build
