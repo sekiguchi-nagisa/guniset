@@ -41,8 +41,8 @@ type CLIEnum struct {
 }
 
 type CLIDownload struct {
-	Output string `arg:"" help:"Specify output directory name" default:"./"`
-	Rev    string `optional:"" help:"Specify revision" default:"latest"`
+	Output string `arg:"" required:"" help:"Specify output directory name"`
+	Rev    string `optional:"" help:"Specify revision (Unicode13.0.0 or later)" default:"latest"`
 }
 
 var CLI struct {

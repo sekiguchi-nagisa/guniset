@@ -418,19 +418,25 @@ func fetchContent(url string, output string) error {
 	if resp.StatusCode != http.StatusOK {
 		return fmt.Errorf("cannot fetch %s: %s", url, resp.Status)
 	}
-	body, err := io.ReadAll(resp.Body)
+	// write to a temporary file. after write, rename it to the final output
+	tmp, err := os.CreateTemp(path.Dir(output), path.Base(output)+".*.tmp")
 	if err != nil {
+		return fmt.Errorf("cannot create temporary file for %s: %v", output, err)
+	}
+	tmpName := tmp.Name()
+	defer func() { _ = os.Remove(tmpName) }() // no-op after a successful rename
+	if _, err = io.Copy(tmp, resp.Body); err != nil {
+		_ = tmp.Close()
 		return fmt.Errorf("cannot read body %s: %v", url, err)
 	}
-	file, err := os.Create(output)
-	if err != nil {
+	if err = tmp.Chmod(0o644); err != nil {
+		_ = tmp.Close()
 		return err
 	}
-	defer func(file *os.File) {
-		_ = file.Close()
-	}(file)
-	_, err = file.Write(body)
-	return err
+	if err = tmp.Close(); err != nil {
+		return err
+	}
+	return os.Rename(tmpName, output)
 }
 
 var revPattern = regexp.MustCompile(`^[1-9][0-9]+\.[0-9]+\.[0-9]+$`)
@@ -484,6 +490,12 @@ func compareRevision(rev1s string, rev2s string) int {
 func fetchUnicodeData(rev string, output string) error {
 	if !revPattern.MatchString(rev) && rev != "latest" {
 		return fmt.Errorf("invalid revision %q", rev)
+	}
+	if compareRevision(rev, "13.0.0") < 0 {
+		return fmt.Errorf("unsupported revision %q, please use a revision >= 13.0.0", rev)
+	}
+	if err := os.MkdirAll(output, 0o755); err != nil {
+		return fmt.Errorf("cannot create output directory %s: %v", output, err)
 	}
 
 	targets := []string{
