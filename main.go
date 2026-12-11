@@ -147,6 +147,9 @@ func (c *CLISample) Run() error {
 	if !ok {
 		return fmt.Errorf("unknown format %q", c.Format)
 	}
+	if c.Limit != nil && *c.Limit < 0 {
+		return fmt.Errorf("invalid limit %d", *c.Limit)
+	}
 	var seed uint64 = 0
 	if c.Seed != nil {
 		seed = *c.Seed
