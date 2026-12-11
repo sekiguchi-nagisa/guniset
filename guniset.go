@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"math/rand/v2"
 	"net/http"
 	"os"
@@ -116,6 +117,11 @@ func (g *GUniSet) RunAndSampling(seed uint64, filterOp SetFilterOp, format Print
 	if limit != nil {
 		actualLimit = *limit
 	} else if ratio != nil {
+		if math.IsNaN(*ratio) {
+			*ratio = 0.0
+		} else {
+			*ratio = math.Max(0.0, math.Min(1.0, *ratio))
+		}
 		actualLimit = int(*ratio * float64(uniSet.Len()))
 	}
 
