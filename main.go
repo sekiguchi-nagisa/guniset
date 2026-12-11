@@ -28,12 +28,12 @@ type CLISample struct {
 	Limit  *int     `optional:"" xor:"g" help:"Limit sampling count (default: 5)"`
 	Ratio  *float64 `optional:"" xor:"g" help:"Sampling ratio (up to 1.0)"`
 	Seed   *uint64  `optional:"" help:"Specify random seed. if not specified, use time.Now().UnixNano()"`
-	Format string   `optional:"" help:"Specify output format (codepoint, string, utf8escape. default: codepoint)" enum:"codepoint,string,utf8escape" default:"codepoint"`
+	Format string   `optional:"" help:"Specify output format (codepoint, string, utf8escape. default: codepoint). if string is specified, output as WTF-8 string" enum:"codepoint,string,utf8escape" default:"codepoint"`
 }
 
 type CLIStrings struct {
 	Property string `arg:"" help:"Specify string property"`
-	Format   string `optional:"" help:"Specify output format (codepoint, string, utf8escape. default: codepoint)" enum:"codepoint,string,utf8escape" default:"codepoint"`
+	Format   string `optional:"" help:"Specify output format (codepoint, string, utf8escape. default: codepoint). if string is specified, output as WTF-8 string" enum:"codepoint,string,utf8escape" default:"codepoint"`
 }
 
 type CLIEnum struct {

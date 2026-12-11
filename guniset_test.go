@@ -130,3 +130,73 @@ func TestPrintDerivedNormalizationProperties(t *testing.T) {
 func TestPrintBreakProperty(t *testing.T) {
 	runGoldenTest(t, "unicode16_break", SetPrintAll)
 }
+
+func runSampling(t *testing.T, format PrintFormat, setOperation string, limit int) string {
+	t.Helper()
+	writer := strings.Builder{}
+	g, err := NewGUniSetFromDir(gUniSetDir, &writer, setOperation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = g.RunAndSampling(1, SetPrintAll, format, &limit, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return writer.String()
+}
+
+func runStrings(t *testing.T, format PrintFormat, property string) string {
+	t.Helper()
+	writer := strings.Builder{}
+	g, err := NewGUniSetFromDir(gUniSetDir, &writer, property)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = g.RunStrings(format)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return writer.String()
+}
+
+func TestSampleStringFormat(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, "A\nB\nC\nD\nE\n",
+		runSampling(t, StringFormat, "U+0041..U+0045", 8))
+	assert.Equal(t, "\U0001F600\n",
+		runSampling(t, StringFormat, "U+1F600", 8))
+	// lone surrogates must be emitted as WTF-8 instead of being replaced with U+FFFD
+	assert.Equal(t, "\xED\xA0\x80\n\xED\xA0\x81\n\xED\xA0\x82\n",
+		runSampling(t, StringFormat, "U+D800..U+D802", 8))
+}
+
+func TestSampleUtf8EscapeFormat(t *testing.T) {
+	t.Parallel()
+	assert.Equal(t, "\\x41\n\\x42\n\\x43\n\\x44\n\\x45\n",
+		runSampling(t, Utf8EscapeFormat, "U+0041..U+0045", 8))
+	assert.Equal(t, "\\xF0\\x9F\\x98\\x80\n",
+		runSampling(t, Utf8EscapeFormat, "U+1F600", 8))
+	// escaping must be lossless for lone surrogates
+	assert.Equal(t, "\\xED\\xA0\\x80\n\\xED\\xA0\\x81\n\\xED\\xA0\\x82\n",
+		runSampling(t, Utf8EscapeFormat, "U+D800..U+D802", 8))
+}
+
+func TestStringsStringFormat(t *testing.T) {
+	t.Parallel()
+	// Emoji_Keycap_Sequence is "#<VS16><U+20E3>" ... "9<VS16><U+20E3>"
+	want := strings.Builder{}
+	for _, r := range []rune{'#', '*', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'} {
+		want.WriteString(string(r) + "\uFE0F\u20E3\n")
+	}
+	assert.Equal(t, want.String(), runStrings(t, StringFormat, "Emoji_Keycap_Sequence"))
+}
+
+func TestStringsUtf8EscapeFormat(t *testing.T) {
+	t.Parallel()
+	suffix := "\\xEF\\xB8\\x8F\\xE2\\x83\\xA3" // <VS16><U+20E3> in WTF-8
+	want := strings.Builder{}
+	for _, r := range []rune{'#', '*', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'} {
+		want.WriteString(fmt.Sprintf("\\x%02X%s\n", r, suffix))
+	}
+	assert.Equal(t, want.String(), runStrings(t, Utf8EscapeFormat, "Emoji_Keycap_Sequence"))
+}

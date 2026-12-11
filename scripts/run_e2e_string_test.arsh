@@ -9,4 +9,7 @@ cd $SCRIPT_DIR/..  # move to project top
 
 var targets = @(./test/string/*/)
 
-exit $run_e2e($targets, function(op: String, _)=> "$(call $bin strings $op)")
+exit $run_e2e($targets, function(op: String, target: String)=> {
+    let format = $target.endsWith("_string") ? "string" : $target.endsWith("_utf8escape") ? "utf8escape" : "codepoint"
+    "$(call $bin strings --format=$format -- $op)"
+})

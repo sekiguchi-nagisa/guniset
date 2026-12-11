@@ -107,15 +107,6 @@ var strToPrintFormat = map[string]PrintFormat{
 	"utf8escape": Utf8EscapeFormat,
 }
 
-func stringToUtf8Escape(s string) string {
-	sb := strings.Builder{}
-	for i := 0; i < len(s); i++ {
-		b := s[i]
-		sb.WriteString(fmt.Sprintf("\\x%02X", b))
-	}
-	return sb.String()
-}
-
 func (g *GUniSet) RunAndSampling(seed uint64, filterOp SetFilterOp, format PrintFormat, limit *int, ratio *float64) error {
 	uniSet, err := g.Run(filterOp)
 	if err != nil {
@@ -135,9 +126,9 @@ func (g *GUniSet) RunAndSampling(seed uint64, filterOp SetFilterOp, format Print
 		case CodePointFormat:
 			_, _ = fmt.Fprintf(g.Writer, "U+%04X\n", r)
 		case StringFormat:
-			_, _ = fmt.Fprintf(g.Writer, "%s\n", string(r))
+			_, _ = fmt.Fprintf(g.Writer, "%s\n", toWTF8(r))
 		case Utf8EscapeFormat:
-			_, _ = fmt.Fprintf(g.Writer, "%s\n", stringToUtf8Escape(string(r)))
+			_, _ = fmt.Fprintf(g.Writer, "%s\n", formatAsEscapedUTF8(r))
 		}
 	}
 	return nil
@@ -165,9 +156,17 @@ func (g *GUniSet) RunStrings(format PrintFormat) error {
 				}
 				_, _ = fmt.Fprintf(g.Writer, "\n")
 			case StringFormat:
-				_, _ = fmt.Fprintf(g.Writer, "%s\n", v.String())
+				var buf []byte
+				for _, r := range v.Runes() {
+					buf = append(buf, toWTF8(r)...)
+				}
+				_, _ = fmt.Fprintf(g.Writer, "%s\n", string(buf))
 			case Utf8EscapeFormat:
-				_, _ = fmt.Fprintf(g.Writer, "%s\n", stringToUtf8Escape(v.String()))
+				sb := strings.Builder{}
+				for _, r := range v.Runes() {
+					sb.WriteString(formatAsEscapedUTF8(r))
+				}
+				_, _ = fmt.Fprintf(g.Writer, "%s\n", sb.String())
 			}
 		}
 		return nil

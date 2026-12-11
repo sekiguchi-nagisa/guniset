@@ -1,0 +1,16 @@
+#!/usr/bin/env arsh
+
+source ./e2e_helper.arsh
+
+test -x $1 || { echo 1>&2 require guniset executable: $1; exit 1; }
+let bin = $1.realpath()
+
+cd $SCRIPT_DIR/..  # move to project top
+
+var targets = @(./test/sample/*/)
+
+# --seed and --limit are fixed to keep the sampled code points reproducible
+exit $run_e2e($targets, function(op: String, target: String)=> {
+    let format = $target.endsWith("_string") ? "string" : $target.endsWith("_utf8escape") ? "utf8escape" : "codepoint"
+    "$(call $bin sample --format=$format --seed=1 --limit=8 -- $op)"
+})
