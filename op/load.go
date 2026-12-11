@@ -289,6 +289,10 @@ func parseEntry(line string, join bool) (runeRange set.RuneRange, property strin
 	// extract runeRange
 	line = strings.TrimSpace(strings.Split(line, "#")[0])
 	ss := strings.Split(line, ";")
+	if len(ss) < 2 {
+		return runeRange, "",
+			fmt.Errorf("invalid entry (expected at least 2 fields): %s", line)
+	}
 	cc := strings.Split(strings.TrimSpace(ss[0]), "..")
 	runeRange.First, err = set.ParseRune(cc[0])
 	if err != nil {
