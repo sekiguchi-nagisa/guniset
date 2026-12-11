@@ -15,7 +15,7 @@ import (
 var gUniSetDir string
 
 func TestMain(m *testing.M) {
-	// get unicode data
+	// get Unicode data
 	outputDir, err := os.MkdirTemp("", "guniset_test")
 	if err != nil {
 		log.Fatal(err)
@@ -30,9 +30,7 @@ func TestMain(m *testing.M) {
 		log.Fatal(err)
 	}
 	exitCode := m.Run()
-	if exitCode == 0 {
-		_ = os.RemoveAll(outputDir)
-	} else {
+	if exitCode != 0 {
 		_, _ = fmt.Fprintf(os.Stderr, "@@ failed workdir: %s\n", outputDir)
 	}
 	os.Exit(exitCode)
