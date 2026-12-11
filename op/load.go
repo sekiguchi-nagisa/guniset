@@ -249,7 +249,7 @@ type DataLoader struct {
 func NewDataLoader(p string) (DataLoader, error) {
 	f, err := os.Open(p)
 	if err != nil {
-		return DataLoader{}, err
+		return DataLoader{}, fmt.Errorf("cannot open Unicode data file %q (check GUNISET_DIR): %w", p, err)
 	}
 	return DataLoader{name: path.Base(p), file: f, scanner: bufio.NewScanner(f), lineno: 0}, nil
 }

@@ -4,9 +4,11 @@ import (
 	"fmt"
 	"os"
 	"runtime/debug"
+	"strings"
 	"time"
 
 	"github.com/alecthomas/kong"
+	"github.com/sekiguchi-nagisa/guniset/op"
 )
 
 type CLIGen struct {
@@ -81,11 +83,24 @@ func getVersion() string {
 func resolveGunisetDir() (string, error) {
 	gunisetDir := os.Getenv("GUNISET_DIR")
 	if gunisetDir == "" {
-		gunisetDir = "."
+		gunisetDir = "." // unset or empty both mean "current directory"
 	}
-	_, err := os.Stat(gunisetDir)
+	info, err := os.Stat(gunisetDir)
 	if err != nil {
-		return "", fmt.Errorf("cannot resolve GUNISET_DIR: %v", err)
+		return "", fmt.Errorf("cannot resolve GUNISET_DIR (%s): %v", gunisetDir, err)
+	}
+	if !info.IsDir() {
+		return "", fmt.Errorf("GUNISET_DIR is not a directory: %s", gunisetDir)
+	}
+	// Report every missing file at once: failing on the first one would make the
+	// user run the command repeatedly to discover the full extent.
+	data := op.NewUnicodeData(gunisetDir)
+	if missing := data.MissingFiles(); len(missing) > 0 {
+		return "", fmt.Errorf(
+			"GUNISET_DIR (%s) is missing %d of %d required Unicode data files:\n  %s\n"+
+				"run `guniset download %s` to fetch them",
+			gunisetDir, len(missing), len(data.Paths()),
+			strings.Join(missing, "\n  "), gunisetDir)
 	}
 	return gunisetDir, nil
 }
