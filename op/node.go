@@ -26,7 +26,7 @@ type GeneralCategoryNode struct { // cat:Lu,Lo
 
 func NewGeneralCategoryNode(properties []GeneralCategory) *GeneralCategoryNode {
 	node := GeneralCategoryNode{}
-	node.properties = properties[0:]
+	node.properties = slices.Clone(properties)
 	slices.Sort(node.properties)
 	node.properties = slices.Compact(node.properties)
 	return &node
@@ -54,7 +54,7 @@ type EastAsianWidthNode struct { // eaw:W,F
 
 func NewEastAsianWidthNode(properties []EastAsianWidth) *EastAsianWidthNode {
 	node := EastAsianWidthNode{}
-	node.properties = properties[0:]
+	node.properties = slices.Clone(properties)
 	slices.Sort(node.properties)
 	node.properties = slices.Compact(node.properties)
 	return &node
@@ -79,7 +79,7 @@ type ScriptNode struct { // sc:Common
 
 func NewScriptNode(properties []Script) *ScriptNode {
 	node := ScriptNode{extension: false}
-	node.properties = properties[0:]
+	node.properties = slices.Clone(properties)
 	slices.Sort(node.properties)
 	node.properties = slices.Compact(node.properties)
 	return &node
@@ -118,7 +118,7 @@ type PropertyNode[T ~int] struct {
 
 func NewPropertyNode[T ~int](properties []T, callback func(*EvalContext, T) (*set.UniSet, bool)) *PropertyNode[T] {
 	node := PropertyNode[T]{properties: properties, callback: callback}
-	node.properties = properties[0:]
+	node.properties = slices.Clone(properties)
 	slices.Sort(node.properties)
 	node.properties = slices.Compact(node.properties)
 	return &node

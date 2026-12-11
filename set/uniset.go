@@ -79,7 +79,9 @@ func (u *UniSetBuilder) AddRange(runeRange RuneRange) {
 }
 
 func (u *UniSetBuilder) AddSet(set *UniSet) {
-	u.runes = append(u.runes, set.runes...)
+	if set != nil {
+		u.runes = append(u.runes, set.runes...)
+	}
 }
 
 func (u *UniSetBuilder) BuildRaw() []rune {
