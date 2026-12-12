@@ -3,7 +3,6 @@ package main
 import (
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 
 	"github.com/sekiguchi-nagisa/guniset/op"
@@ -88,11 +87,14 @@ func TestResolveGunisetDirNonexistent(t *testing.T) {
 // TestResolveGunisetDirEmptyMeansCurrent checks that an empty GUNISET_DIR falls
 // back to the current directory instead of failing to stat "".
 func TestResolveGunisetDirEmptyMeansCurrent(t *testing.T) {
+	// An empty value falls back to the current directory, so run from an empty
+	// one to keep the result independent of the repository contents.
+	t.Chdir(t.TempDir())
 	setGunisetDir(t, "")
+
 	_, err := resolveGunisetDir()
-	// The working directory has no data set while running tests, so the error
-	// must be about the data, not about an empty path.
+	// The working directory has no data set, so the error must be about the
+	// data, not about an empty path.
 	assert.Error(t, err)
-	assert.True(t, strings.Contains(err.Error(), "GUNISET_DIR (.)"),
-		"empty value should fall back to '.', got: %v", err)
+	assert.Contains(t, err.Error(), "GUNISET_DIR (.)")
 }

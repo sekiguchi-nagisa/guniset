@@ -32,8 +32,14 @@ func (d *UnicodeData) Paths() []string {
 func (d *UnicodeData) MissingFiles() []string {
 	var missing []string
 	for _, p := range d.Paths() {
-		info, err := os.Stat(p)
-		if err != nil || info.IsDir() {
+		f, err := os.Open(p)
+		if err != nil {
+			missing = append(missing, p)
+			continue
+		}
+		info, statErr := f.Stat()
+		_ = f.Close()
+		if statErr != nil || info.IsDir() {
 			missing = append(missing, p)
 		}
 	}
