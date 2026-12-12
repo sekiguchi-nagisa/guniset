@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/sekiguchi-nagisa/guniset/op"
 	"github.com/stretchr/testify/assert"
 )
 
@@ -93,4 +94,25 @@ func TestFetchContentNotFound(t *testing.T) {
 	assert.True(t, strings.Contains(err.Error(), "404"), "unexpected error: %v", err)
 	_, statErr := os.Stat(output)
 	assert.True(t, os.IsNotExist(statErr))
+}
+
+// UCD files come from the ucd directory of the requested revision, while emoji
+// sequences come from the emoji release, which only follows the UCD revision
+// from 17.0.0 on.
+func TestUnicodeDataURL(t *testing.T) {
+	ucd := op.DataFile{Filename: "Scripts.txt", RemotePath: "Scripts.txt"}
+	emoji := op.DataFile{Filename: "emoji-sequences.txt", RemotePath: "emoji-sequences.txt", Emoji: true}
+
+	assert.Equal(t, "https://www.unicode.org/Public/16.0.0/ucd/Scripts.txt",
+		unicodeDataURL("16.0.0", ucd))
+	assert.Equal(t, "https://www.unicode.org/Public/16.0.0/ucd/extracted/DerivedGeneralCategory.txt",
+		unicodeDataURL("16.0.0", op.DataFile{
+			Filename: "DerivedGeneralCategory.txt", RemotePath: "extracted/DerivedGeneralCategory.txt"}))
+
+	assert.Equal(t, "https://www.unicode.org/Public/emoji/16.0/emoji-sequences.txt",
+		unicodeDataURL("16.0.0", emoji))
+	assert.Equal(t, "https://www.unicode.org/Public/17.0.0/emoji/emoji-sequences.txt",
+		unicodeDataURL("17.0.0", emoji))
+	assert.Equal(t, "https://www.unicode.org/Public/UCD/latest/emoji/emoji-sequences.txt",
+		unicodeDataURL("UCD/latest", emoji))
 }

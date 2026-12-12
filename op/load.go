@@ -51,24 +51,11 @@ type UnicodeData struct {
 }
 
 func NewUnicodeData(unicodeDir string) *UnicodeData {
-	return &UnicodeData{
-		GeneralCategory:           path.Join(unicodeDir, "DerivedGeneralCategory.txt"),
-		EastAsianWidth:            path.Join(unicodeDir, "EastAsianWidth.txt"),
-		Scripts:                   path.Join(unicodeDir, "Scripts.txt"),
-		ScriptExtensions:          path.Join(unicodeDir, "ScriptExtensions.txt"),
-		PropertyValueAliases:      path.Join(unicodeDir, "PropertyValueAliases.txt"),
-		PropList:                  path.Join(unicodeDir, "PropList.txt"),
-		DerivedCoreProperties:     path.Join(unicodeDir, "DerivedCoreProperties.txt"),
-		EmojiData:                 path.Join(unicodeDir, "emoji-data.txt"),
-		DerivedBinaryProperties:   path.Join(unicodeDir, "DerivedBinaryProperties.txt"),
-		DerivedNormalizationProps: path.Join(unicodeDir, "DerivedNormalizationProps.txt"),
-		GraphemeBreakProperty:     path.Join(unicodeDir, "GraphemeBreakProperty.txt"),
-		WordBreakProperty:         path.Join(unicodeDir, "WordBreakProperty.txt"),
-		SentenceBreakProperty:     path.Join(unicodeDir, "SentenceBreakProperty.txt"),
-		CaseFolding:               path.Join(unicodeDir, "CaseFolding.txt"),
-		EmojiSequences:            path.Join(unicodeDir, "emoji-sequences.txt"),
-		EmojiZwjSequences:         path.Join(unicodeDir, "emoji-zwj-sequences.txt"),
+	data := &UnicodeData{}
+	for _, spec := range dataFileSpecs {
+		*spec.field(data) = path.Join(unicodeDir, spec.filename)
 	}
+	return data
 }
 
 type UniSetMap[T comparable] = map[T]*set.UniSet

@@ -586,43 +586,30 @@ func fetchUnicodeData(rev string, output string) error {
 		return fmt.Errorf("cannot create output directory %s: %v", output, err)
 	}
 
-	targets := []string{
-		"extracted/DerivedGeneralCategory.txt", "EastAsianWidth.txt", "PropertyValueAliases.txt",
-		"Scripts.txt", "ScriptExtensions.txt", "PropList.txt", "DerivedCoreProperties.txt",
-		"emoji/emoji-data.txt", "extracted/DerivedBinaryProperties.txt", "DerivedNormalizationProps.txt",
-		"auxiliary/GraphemeBreakProperty.txt", "auxiliary/WordBreakProperty.txt", "auxiliary/SentenceBreakProperty.txt",
-		"CaseFolding.txt",
-	}
 	if rev == LATEST_REV {
 		rev = "UCD/latest"
 	}
-	for _, target := range targets {
-		url := fmt.Sprintf("https://www.unicode.org/Public/%s/ucd/%s", rev, target)
+	for _, file := range op.DataFiles() {
+		url := unicodeDataURL(rev, file)
 		log.Printf("@@ try downloading %s to %s", url, output)
-		err := fetchContent(url, path.Join(output, path.Base(target)))
-		if err != nil {
-			return err
-		}
-	}
-
-	// for emoji sequence
-	targets = []string{
-		"emoji-sequences.txt",
-		"emoji-zwj-sequences.txt",
-	}
-	for _, target := range targets {
-		var url string
-		if rev == "UCD/latest" || compareRevision(rev, "17.0.0") >= 0 {
-			url = fmt.Sprintf("https://www.unicode.org/Public/%s/emoji/%s", rev, target)
-		} else {
-			revs := strings.Split(rev, ".")
-			url = fmt.Sprintf("https://www.unicode.org/Public/emoji/%s.%s/%s", revs[0], revs[1], target)
-		}
-		log.Printf("@@ try downloading %s to %s", url, output)
-		err := fetchContent(url, path.Join(output, path.Base(target)))
+		err := fetchContent(url, path.Join(output, file.Filename))
 		if err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// unicodeDataURL builds the download URL of file for rev, which is either a
+// concrete revision or "UCD/latest". Emoji sequences are served from a separate
+// emoji release, which used its own versioning before Unicode 17.0.0.
+func unicodeDataURL(rev string, file op.DataFile) string {
+	if !file.Emoji {
+		return fmt.Sprintf("https://www.unicode.org/Public/%s/ucd/%s", rev, file.RemotePath)
+	}
+	if rev == "UCD/latest" || compareRevision(rev, "17.0.0") >= 0 {
+		return fmt.Sprintf("https://www.unicode.org/Public/%s/emoji/%s", rev, file.RemotePath)
+	}
+	revs := strings.Split(rev, ".")
+	return fmt.Sprintf("https://www.unicode.org/Public/emoji/%s.%s/%s", revs[0], revs[1], file.RemotePath)
 }
